@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="only light">
+<title>Концертный радар</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23C93C24'/><circle cx='50' cy='50' r='16' fill='white'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Golos+Text:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="wrap">
+  <h1>Концертный <span>радар</span></h1>
+  <p>Концерты в Европе и дорога до них из Вильнюса и Каунаса.</p>
+  <button type="button" class="link" id="show-search" aria-haspopup="dialog" hidden></button>
+</header>
+
+<div class="wrap" id="artists-home"><div class="artists" id="artists" role="group" aria-label="Артисты"></div></div>
+
+<div class="toolbar" id="toolbar">
+  <div class="wrap">
+    <nav class="months" id="months" aria-label="Перейти к месяцу"></nav>
+  </div>
+</div>
+
+<div class="wrap layout">
+  <aside id="sidebar" aria-label="Фильтры">
+    <form id="filters">
+      <label class="check"><input type="checkbox" id="easy-filter"><span>Удобно поехать <small>(прямой рейс или рядом)</small></span></label>
+      <label class="field">Длина поездки
+        <select id="trip-filter">
+          <option value="">любая</option>
+          <option value="2">до 2 дней</option>
+          <option value="3">до 3 дней</option>
+          <option value="4">до 4 дней</option>
+          <option value="5">до 5 дней</option>
+          <option value="7">до недели</option>
+        </select>
+      </label>
+      <label class="field">Сначала показывать
+        <select id="sort-by">
+          <option value="date">ближайшие</option>
+          <option value="cost">дешёвые по дороге</option>
+          <option value="vac">где меньше отпуска</option>
+          <option value="opt">оптимальные</option>
+        </select>
+        <small id="sort-hint" hidden>Меньше дней отпуска, затем меньше ночей, затем дешевле.</small>
+      </label>
+      <fieldset class="field">
+        <legend>Считать дорогу</legend>
+        <div class="segments">
+          <label><input type="radio" name="who" value="one" checked><span>на одного</span></label>
+          <label><input type="radio" name="who" value="two"><span>на двоих</span></label>
+        </div>
+        <small id="who-hint" hidden>Второй человек едет из Минска.</small>
+      </fieldset>
+    </form>
+  </aside>
+
+  <main>
+    <div class="results"><h2 id="results" role="status">Загружаю концерты…</h2><button type="button" class="link" id="reset" hidden>Сбросить фильтры</button><span id="checked"></span></div>
+    <div id="gigs"></div>
+    <p class="foot">Цены на дорогу примерные, без отеля. Дни отпуска посчитаны по литовскому календарю.</p>
+  </main>
+</div>
+
+<div class="bottom-bar">
+  <button type="button" id="open-artists" aria-haspopup="dialog">Артисты</button>
+  <button type="button" id="open-filters" aria-haspopup="dialog">Фильтры<b id="filters-count" hidden></b></button>
+</div>
+
+<dialog class="sheet" id="artists-dialog" aria-labelledby="h-artists">
+  <div class="dialog-head"><h2 id="h-artists">Артисты</h2><form method="dialog"><button aria-label="Закрыть">×</button></form></div>
+  <div id="artists-slot"></div>
+  <form method="dialog"><button class="primary"></button></form>
+</dialog>
+
+<dialog class="sheet" id="filters-dialog" aria-labelledby="h-filters">
+  <div class="dialog-head"><h2 id="h-filters">Фильтры</h2><form method="dialog"><button aria-label="Закрыть">×</button></form></div>
+  <div id="filters-slot"></div>
+  <form method="dialog"><button class="primary"></button></form>
+</dialog>
+
+<dialog id="search-info" aria-labelledby="h-search">
+  <div class="dialog-head"><h2 id="h-search">Что ищем</h2><form method="dialog"><button aria-label="Закрыть">×</button></form></div>
+  <h3>Артисты и группы</h3>
+  <ul class="chips" id="l-artists"></ul>
+  <h3>Где искать</h3>
+  <ul class="chips" id="l-countries"></ul>
+</dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
