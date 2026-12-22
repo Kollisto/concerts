@@ -1,0 +1,10 @@
+{
+  "name": "concerts",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "data": "node scripts/build.js",
+    "test": "node --test"
+  }
+}
