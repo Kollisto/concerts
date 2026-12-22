@@ -33,6 +33,14 @@ const GROUND_CITIES = ["warsaw", "warszawa", "варшава", "białystok", "bi
 const GROUND_COUNTRIES = ["Lithuania", "Latvia", "Belarus"];
 const GROUND_URL = { "gdańsk": "Gdansk" };
 
+// Цвет корешка билета у каждого артиста; новым артистам достаются запасные
+const ARTIST_COLORS = {
+  "машина времени": "#C6E84A", "слава комиссаренко": "#5ED3CB", "ateez": "#FF8A5C", "bryan adams": "#7CC8FF", "garou": "#C9A6FF",
+  "il volo": "#8FE0A6", "maluma": "#F58080", "nickelback": "#FFB340", "notre dame de paris": "#9FB2FF", "prime orchestra": "#FFD91A",
+  "scorpions": "#FF9EC4", "paris paloma": "#E3A0F0", "tarkan": "#E5C08A", "biagio antonacci": "#A9D6B8", "status quo": "#B9C6D3",
+};
+const SPARE_COLORS = ["#D8C4FF", "#FFC9A8", "#A8E6E0", "#D9DE8C", "#F2B8C6"];
+
 let data = { artists: [], countries: [], concerts: [], checkedAt: null };
 
 /* ---------- Помощники ---------- */
@@ -67,6 +75,11 @@ function plural(n, one, few, many) {
 }
 const euro = n => Math.round(n) + " €";
 const byName = (a, b) => a.localeCompare(b, "ru");
+function artistColor(artist) {
+  const key = artist.toLowerCase();
+  const place = data.artists.findIndex(name => name.toLowerCase() === key);
+  return ARTIST_COLORS[key] || SPARE_COLORS[Math.max(place, 0) % SPARE_COLORS.length];
+}
 const countryName = country => COUNTRIES[country] || country;
 
 /* ---------- Состояние фильтров ---------- */
@@ -182,8 +195,8 @@ function concertItem(concert) {
 
   const summary = el("summary", "",
     el("div", "date",
-      el("b", "", day.getDate()), el("span", "", MONTHS[day.getMonth()] + (showYear ? " " + day.getFullYear() : "")), WEEKDAYS[day.getDay()]),
-    el("div", "",
+      el("b", "", day.getDate()), MONTHS[day.getMonth()] + ", " + WEEKDAYS[day.getDay()], showYear ? el("span", "", day.getFullYear()) : null),
+    el("div", "about",
       el("h4", "", concert.artist,
         concert.format ? el("span", "tag", concert.format) : null,
         isNew ? el("span", "tag new", "новое") : null),
@@ -197,6 +210,7 @@ function concertItem(concert) {
     /^https?:\/\//.test(concert.url || "") ? link(concert.url, "button main", "Билеты на концерт") : null,
     ...tripBlocks(concert));
   const card = el("details", "gig", summary, details);
+  card.style.setProperty("--artist", artistColor(concert.artist));
   // Окно вылета уже прошло, показываем бледнее
   const reason = concert.plan ? concert.plan.none : !concert.trip?.days && concert.trip?.note;
   if (/прошл/i.test(reason || "")) card.classList.add("gone");
@@ -216,11 +230,16 @@ function renderArtists() {
     button.addEventListener("click", onClick);
     return button;
   };
-  const pills = Object.keys(counts).sort(byName).map(name => pill(name, counts[name], chosen.has(name), e => {
-    if (chosen.has(name)) chosen.delete(name); else chosen.add(name);
-    e.currentTarget.setAttribute("aria-pressed", String(chosen.has(name)));
-    refresh();
-  }));
+  const pills = Object.keys(counts).sort(byName).map(name => {
+    const button = pill(name, counts[name], chosen.has(name), e => {
+      if (chosen.has(name)) chosen.delete(name); else chosen.add(name);
+      e.currentTarget.setAttribute("aria-pressed", String(chosen.has(name)));
+      refresh();
+    });
+    button.style.setProperty("--artist", artistColor(name));
+    button.prepend(el("i"));
+    return button;
+  });
   $("artists").replaceChildren(pill("Все", upcoming().length, !chosen.size, () => { chosen.clear(); renderArtists(); refresh(); $("artists").firstChild.focus(); }), ...pills);
 }
 
